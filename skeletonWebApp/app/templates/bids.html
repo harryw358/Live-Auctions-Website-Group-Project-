@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+    <div class="container mt-5">
+    <h1>My Bids</h1>
+    <div class="d-flex justify-content-center mb-4" style="gap: 1rem;">
+        <button id="showPendingBids" class="btn btn-primary">Show pending!</button>
+        <button id="showWinningBids" class="btn btn-primary">Show winning!</button>
+    </div>
+    <!-- Bids display container -->
+    <div id="myBids"></div>
+    </div>
+{% endblock %}

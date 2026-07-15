@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<head>
+    <title>Expert</title>
+</head>
+<body class="expertPage">
+    <!-- banner to show the messages -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+        <div class="alert-container">
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+    <h1 class="text-center page-title">Items to authenticate:</h1>
+    <!-- https://forums.raspberrypi.com/viewtopic.php?t=217431 -->
+
+    <div class="text-center">
+    <section id="currentItems">
+        <!-- display all items allocated to the expert logged in-->
+        {% if expertItems %}
+            {%for itemAuction in expertItems %}
+                <div class ="auctionCard2">
+                    <img src="{{ itemAuction.image }}">
+                    <h2 class="itemName">{{ itemAuction.itemName }} </h2>
+                    <h4 class="Itemtype">{{ itemAuction.itemType }} </h4>
+                    <h4 class="description">{{ itemAuction.itemDescription }} </h4>
+                    <a id="viewAuthenticate" href="{{ url_for('main.authenticate', itemID=itemAuction.itemID) }}"><h4> Authenticate </h4></a>
+                </div>
+            {% endfor %}
+        {% else %}
+                <h3 class="text-center" id="expertitems"> No items to authenticate </h3>
+        {% endif %}
+    </section>
+
+    {% if updated %}
+        <h1 class="text-center page-title">My Current Availability:</h1>
+        <h5>Monday:</h5>
+        {% if user.holidayMode == True %}
+            <p id="holidaytimes">Holiday</p>
+        {% elif user.availableMonday == True %}
+            <p id="unavailabletimes">Unavailable</p>
+        {% else %}
+            <p id="availabletimes">Starting at <strong>{{ user.availabilityStartTimeMonday }}</strong>, Ending at <strong>{{ user.availabilityEndTimeMonday }}</strong></p>
+        {% endif %}
+        
+        <h5>Tuesday:</h5>
+        {% if user.holidayMode == True %}
+            <p id="holidaytimes">Holiday</p>
+        {% elif user.availableTuesday == True %}
+            <p id="unavailabletimes">Unavailable</p>
+        {% else %}
+            <p id="availabletimes">Starting at <strong>{{ user.availabilityStartTimeTuesday }}</strong>, Ending at <strong>{{ user.availabilityEndTimeTuesday }}</strong></p>
+        {% endif %}
+        
+        <h5>Wednesday:</h5>
+        {% if user.holidayMode == True %}
+            <p id="holidaytimes">Holiday</p>
+        {% elif user.availableWednesday == True %}
+            <p id="unavailabletimes">Unavailable</p>
+        {% else %}
+            <p id="availabletimes">Starting at <strong>{{ user.availabilityStartTimeWednesday }}</strong>, Ending at <strong>{{ user.availabilityEndTimeWednesday }}</strong></p>
+        {% endif %}
+        
+        <h5>Thursday:</h5>
+        {% if user.holidayMode == True %}
+            <p id="holidaytimes">Holiday</p>
+        {% elif user.availableThursday == True %}
+            <p id="unavailabletimes">Unavailable</p>
+        {% else %}
+            <p id="availabletimes">Starting at <strong>{{ user.availabilityStartTimeThursday }}</strong>, Ending at <strong>{{ user.availabilityEndTimeThursday }}</strong></p>
+        {% endif %}   
+        
+        <h5>Friday:</h5>
+        {% if user.holidayMode == True %}
+            <p id="holidaytimes">Holiday</p>
+        {% elif user.availableFriday == True %}
+            <p id="unavailabletimes">Unavailable</p>
+        {% else %}
+            <p id="availabletimes">Starting at <strong>{{ user.availabilityStartTimeFriday }}</strong>, Ending at <strong>{{ user.availabilityEndTimeFriday }}</strong></p>
+        {% endif %}  
+
+        
+        <h5>Saturday:</h5>
+        {% if user.holidayMode == True %}
+            <p id="holidaytimes">Holiday</p>
+        {% elif user.availableSaturday == True %}
+            <p id="unavailabletimes">Unavailable</p>
+        {% else %}
+            <p id="availabletimes">Starting at <strong>{{ user.availabilityStartTimeSaturday }}</strong>, Ending at <strong>{{ user.availabilityEndTimeSaturday }}</strong></p>
+        {% endif %}  
+
+        
+        <h5>Sunday:</h5>
+        {% if user.holidayMode == True %}
+            <p id="holidaytimes">Holiday</p>
+        {% elif user.availableSunday == True %}
+            <p id="unavailabletimes">Unavailable</p>
+        {% else %}
+            <p id="availabletimes">Starting at <strong>{{ user.availabilityStartTimeSunday }}</strong>, Ending at <strong>{{ user.availabilityEndTimeSunday }}</strong></p>
+        {% endif %}  
+    {% endif %}
+
+    <h1 class="text-center page-title">My Expertise:</h1>
+    {% if expertise %}
+    <h3 class="text-center" id="expertitems">{{ expertise.expertiseTopic }}</h3>
+    {% else %}
+    <h3 class="text-center" id="expertitems">No Expertise Given!</h3>
+    {% endif %}
+
+<div id="buttons">
+    <a href='/expertAvailability'>
+        <button type="submit" class="btn btn-primary submit-btn">Update My Availability</button>
+    </a>  
+    <a id="updateExpertise" href="{{ url_for('main.addExpertise') }}">
+        <button type="submit" class="btn btn-primary submit-btn">Update My Expertise</button>
+    </a>
+</div>
+</div>
+</body>
+{% endblock %}

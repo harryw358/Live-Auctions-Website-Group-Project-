@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<body>
+  <div class="container mt-5">
+    {% if not item %}
+      <h1 class="text-center">No item selected</h1>
+      <p class="text-center">Please go back and choose an item.</p>
+    {% else %}
+      <h1 class="text-center page-title">Pay for this item:</h1>
+      
+      <div class="card mx-auto my-4" style="max-width: 24rem;">
+        <img src="{{ item.image }}" class="card-img-top" alt="{{ item.itemName }}">
+        <div class="card-body">
+          <h5 class="card-title">{{ item.itemName }}</h5>
+          <p class="card-text">{{ item.itemType }}</p>
+          <p class="card-text">{{ item.itemDescription }}</p>
+          <p class="card-text">£{{ item.currentPrice }}</p>
+        </div>
+      </div>
+      
+      <div class="text-center">
+        <button id="submit" class="btn btn-primary">Pay now!</button>
+      </div>
+      
+      <script>
+        var itemID = '{{ item.itemID }}';
+    
+        fetch("/config")
+        .then((result) => { return result.json(); })
+        .then((data) => {
+          const stripe = Stripe(data.publicKey);
+    
+          document.querySelector("#submit").addEventListener("click", () => {
+            fetch('/create-checkout-session/' + itemID)
+            .then((result) => { return result.json(); })
+            .then((data) => {
+              console.log("item id " + itemID);
+              console.log(data.sessionId);
+    
+              return stripe.redirectToCheckout({sessionId: data.sessionId})
+            })
+            .then((res) => {
+              console.log(res);
+            });
+          });
+        });
+      </script>
+    {% endif %}
+  </div>
+</body>
+{% endblock %}

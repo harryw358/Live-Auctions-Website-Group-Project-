@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<head>
+    <title> Cancelled </title>
+</head>
+<body>
+    <div class="text-center">
+        <h3>Unfortunately your payment was unsuccessful for this item:</h3>
+        <p class="fw-bold">{{ item.itemName }}</p>
+        <p class="fw-bold">Description: {{ item.itemDescription }}</p>
+        <img src="{{ item.image}}" class="img-fluid rounded" style="max-width: 300px;">
+    </div>
+</body>
+{% endblock %}

@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+    <!-- banner to show the messages -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <script>const graphJson = JSON.parse('{{ graphData|tojson }}');</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.min.js"></script>
+
+    <h1>Manager Dashboard</h1>
+    <div class="managerDashboard">
+        <div class="managerCard" id="bigCard">
+            <h2>Items Pending Authentication</h2>
+            <section>
+                {% if items_to_authenticate %}
+                    <div class="searchContainer">
+                        <input type="text" id="itemInput" onkeyup="searchItems()" placeholder="Search for items..">
+                        <input type="text" id="typeInput" onkeyup="searchType()" placeholder="Search for item type..">
+                    </div>
+                    <table class="table" id="table">
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Image</th>
+                                <th>Assign Expert</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items_to_authenticate %}
+                            <tr>
+                                <td>{{ item.itemName }}</td>
+                                <td>{{ item.itemType }}</td>
+                                <td>{{ item.itemDescription }}</td>
+                                <td><img src="{{ item.image }}" alt="Item Image" style="width:100px;"></td>
+                                <td>
+                                    <div class="expertCol">
+                                    <form action="{{ url_for('main.assign_expert', itemID=item.itemID) }}" method="POST">
+                                        <div class="dropdown">
+                                            <button type="button" onclick="toggleDropdown('{{ item.itemID }}')" class="dropbtn">Select expert</button>
+                                            <div id="expertDropdown-{{ item.itemID }}" class="dropdown-content">
+                                                <input type="text" placeholder="Search experts..." id="expertSearch-{{ item.itemID }}" onkeyup="filterExperts('{{ item.itemID }}')">
+                                                {% for user, expertise in experts_with_expertise %}
+                                                    <a href="#" onclick="selectExpert('{{ item.itemID }}', '{{ user.userID }}', '{{ user.uName }}{% if expertise %} ({{ expertise.expertiseTopic }}){% else %} (No expertise listed){% endif %}')">
+                                                        {{ user.uName }} 
+                                                        {% if expertise %}
+                                                            ({{ expertise.expertiseTopic }})
+                                                        {% else %}
+                                                            (No expertise listed)
+                                                        {% endif %}
+                                                    </a>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <input type="hidden" name="expertID" id="selectedExpertID-{{ item.itemID }}">
+                                        <button type="submit" class="btn btn-primary mt-2">Assign Expert</button>
+                                    </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <h3>No items require authentication</h3>
+                {% endif %}
+            </section>
+        </div>
+        <div class="managerCard" id="containerCard">
+            <div class="managerMiniCard" id="costsCard">
+                <h2>Configure Percentage Costs</h2>
+                    <h3>Current Fees</h3>
+                    <p><strong>Regular Item Fee: </strong>{{ currentFees.regularItemFee }}</p>
+                    <p><strong>Authenticated Item Fee: </strong>{{ currentFees.authenticatedItemFee }}</p>
+                    <p><strong>Last updated: </strong>{{ currentFees.timeConfigured.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    {% if currentFees.userID %}
+                        <p><strong>Updated by user ID: </strong>{{ currentFees.userID }}</p>
+                    {% endif %}
+                <h3>Update Fees</h3>
+                <form action="" method="post" name="fees" class="fees-form mx-auto needs-validation signup-form">
+                    {{ form.hidden_tag() }}
+                    <!-- regular item fee -->
+                    <div class="mb-3">
+                        <label for="regularItemFee" class="form-label input-label">Regular Item Percentage Fee</label>
+                        {{ form.regularItemFee(class="form-control input-field", value=currentFees.regularItemFee) }}
+                    </div>
+                    <!-- authenticated item fee -->
+                    <div class="mb-3">
+                        <label for="authenticatedItemFee" class="form-label input-label">Authenticated Item Percentage Fee</label>
+                        {{ form.authenticatedItemFee(class="form-control input-field", value=currentFees.authenticatedItemFee) }}
+                    </div>
+                    <!-- button to submit form -->
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary submit-btn">Update Fees</button>
+                    </div>
+                </form>
+            </div>
+            <div class="managerMiniCard">
+                <h2>Statistics for the past 7 days</h2>
+                <p><strong>Total Sales:</strong> £{{ "%.2f"|format(totalSales) }}</p>
+                <p><strong>Total Income:</strong> £{{ "%.2f"|format(totalIncome) }}</p>
+                <p><strong>Company Income Percentage:</strong> {{ "%.2f"|format(companyIncomePercentage) }}%</p>
+
+                <h2>Income graph for the past 7 days</h2>
+                <canvas id="graph" width="100%" height="100"></canvas>
+                <script src="../static/graph.js"></script>
+            </div>
+        </div>
+    </div>
+
+    <!-- expert availability table -->
+    <div class="priorityTables">
+        <div class="managerCard text-center mx-auto" id="expertAvailabilityCard">
+            <h2>Available Experts</h2>
+            
+            <!-- currently available experts -->
+            {% if available_experts %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Expert Name</th>
+                            <th>Email</th>
+                            <th>Weekday</th>
+                            <th>Available From</th>
+                            <th>Available Until</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expert in available_experts %}
+                            <tr>
+                                <td>{{ expert.uName }}</td>
+                                <td>{{ expert.email }}</td>
+                                <td>{{ expert.weekday }}</td>
+                                <td>{{ expert.start_time }}</td>
+                                <td>{{ expert.end_time }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No experts are currently available.</p>
+            {% endif %}
+        </div>
+
+        <!-- experts that will be avalible in the next 7 days -->
+        <div class="managerCard text-center mx-auto" id="expertAvailabilityCard">
+            <h3>Experts Available in the Next 7 Days</h3>
+            {% if upcoming_experts %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Expert Name</th>
+                            <th>Email</th>
+                            <th>Weekday</th>
+                            <th>Available From</th>
+                            <th>Available Until</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expert in upcoming_experts %}
+                            <tr>
+                                <td>{{ expert.uName }}</td>
+                                <td>{{ expert.email }}</td>
+                                <td>{{ expert.weekday }}</td>
+                                <td>{{ expert.start_time }}</td>
+                                <td>{{ expert.end_time }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No experts are becoming available in the next 7 days.</p>
+            {% endif %}
+        </div>
+    </div>
+
+
+
+    
+    <div class="priorityTables">
+    <!-- change user priority table -->
+    <div class="managerCard" id="priorityCard">
+        <h2>Change User Priority</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>User Name</th>
+                    <th>Email</th>
+                    <th>Current Priority</th>
+                    <th>Role</th>
+                    <th>Change Priority</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.userID }}</td>
+                    <td>{{ user.uName }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.priorityID }}</td>
+                    <td>
+                        {% if user.priorityID == 1 %}Customer{% elif user.priorityID == 2 %}Expert{% elif user.priorityID == 3 %}Manager{% endif %}
+                    </td>
+                    <td>
+                        <form action="{{ url_for('main.change_priority', userID=user.userID) }}" method="POST">
+                            <select name="priority" class="form-control">
+                                <option value="1" {% if user.priorityID == 1 %}selected{% endif %}>Customer (1)</option>
+                                <option value="2" {% if user.priorityID == 2 %}selected{% endif %}>Expert (2)</option>
+                                <option value="3" {% if user.priorityID == 3 %}selected{% endif %}>Manager (3)</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary mt-2">Update Priority</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- pending requests for higher priority -->
+    <div class="managerCard text-center mx-auto" id="priorityRequestsCard">
+        <h2>Pending requests for higher priority</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>User Name</th>
+                    <th>Email</th>
+                    <th>Requested Role</th>
+                    <th>Approve</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for request in priorityRequests %}
+                <tr>
+                    <td>{{ request.user.userID }}</td>
+                    <td>{{ request.user.uName }}</td>
+                    <td>{{ request.user.email }}</td>
+                    <td>
+                        {% if request.requestedPriority == 2 %}Expert{% elif request.requestedPriority == 3 %}Manager{% endif %}
+                    </td>
+                    <td>
+                        <form action="{{ url_for('main.approve_priority', request_id=request.id) }}" method="POST">
+                            <button type="submit" class="btn btn-success">Approve</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    </div>
+    </div>
+
+
+<script>
+    function searchItems() {
+        var input, filter, table, tr, td, i, txtValue;
+        input = document.getElementById("itemInput");
+        filter = input.value;
+        table = document.getElementById("table");
+        tr = table.getElementsByTagName("tr");
+
+        for (i = 0; i < tr.length; i++) {
+            td = tr[i].getElementsByTagName("td")[0];
+            if (td) {
+                txtValue = td.textContent || td.innerText;
+                if (txtValue.indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+              }
+            }
+        }
+    }
+
+    function searchType() {
+        var input, filter, table, tr, td, i, txtValue;
+        input = document.getElementById("typeInput");
+        filter = input.value;
+        table = document.getElementById("table");
+        tr = table.getElementsByTagName("tr");
+
+        for (i = 0; i < tr.length; i++) {
+            td = tr[i].getElementsByTagName("td")[1];
+            if (td) {
+                txtValue = td.textContent || td.innerText;
+                if (txtValue.indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+              }
+            }
+        }
+    }
+
+    function toggleDropdown(itemID) {
+    let dropdown = document.getElementById(`expertDropdown-${itemID}`);
+    dropdown.classList.toggle("show");
+}
+
+function filterExperts() {
+    const input = document.getElementById("expertSearch");
+    const filter = input.value.toUpperCase();
+    const div = document.getElementById("expertDropdown");
+    const a = div.getElementsByTagName("a");
+    for (let i = 0; i < a.length; i++) {
+        const txtValue = a[i].textContent || a[i].innerText;
+        a[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+    }
+}
+
+function selectExpert(itemID, expertID, expertName) {
+    document.getElementById(`selectedExpertID-${itemID}`).value = expertID;
+    document.querySelector(`#expertDropdown-${itemID} .dropbtn`).textContent = expertName;
+}
+
+window.onclick = function(event) {
+    if (!event.target.matches('.dropbtn') && !event.target.matches('#expertSearch')) {
+        const dropdowns = document.getElementsByClassName("dropdown-content");
+        for (let i = 0; i < dropdowns.length; i++) {
+            const openDropdown = dropdowns[i];
+            if (openDropdown.classList.contains('show')) {
+                openDropdown.classList.remove('show');
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

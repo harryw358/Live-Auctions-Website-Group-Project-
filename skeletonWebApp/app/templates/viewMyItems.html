@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<body>
+    <h1 class="text-center">Selling</h1>
+    <section>
+        {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} text-center" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </section>
+
+    <section id="currentItems">
+        {% if myItems %}
+            {%for item in myItems %}
+                <div class ="auctionCard2">
+                    <img src="{{ item.image }}">
+                    <h2 class="itemName">{{ item.itemName }} </h2>
+                    <h4 class="endTime">End time: {{ timesList[item.itemID] }}</h4>
+                    <a id="viewItem" href="{{ url_for('main.viewItem', itemID=item.itemID) }}"><h4> View Item </h4></a>
+                </div>
+            {% endfor %}
+        {% else %}
+                <h3> You are not selling any items </h3>
+        {% endif %}
+    </section>
+</body>
+{% endblock %}

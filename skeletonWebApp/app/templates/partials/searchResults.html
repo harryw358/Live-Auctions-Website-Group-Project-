@@ -1,0 +1,12 @@
+{% if results %}
+    <div class="list-group mt-2">
+        {% for auction in results %}
+            <a href="#" class="list-group-item list-group-item-action">
+                <h5>{{ auction.itemName }} - ${{ auction.currentPrice }}</h5>
+                <p>{{ auction.itemDescription }}</p>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="mt-2">No auctions found.</p>
+{% endif %}

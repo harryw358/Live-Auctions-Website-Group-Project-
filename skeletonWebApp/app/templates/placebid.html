@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<head>
+    <title> Place a bid </title>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2 class="text-center page-title">Place a Bid</h2>
+
+    <!-- flash message banner moved, so messages appear under the title-->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div class="text-center">
+        <h3>Make a bid for this item:</h3>
+        <p class="fw-bold">{{ item.itemName }}</p>
+        <p class="fw-bold">Description: {{ item.itemDescription }}</p>
+        <img src="{{ item.image}}" class="img-fluid rounded" style="max-width: 300px;">
+        <h3>The minimum bid price that you can make is:</h3> 
+        <p class="fw-bold text-primary">{{ item.currentPrice }}</p>
+    </div>
+
+    <!-- form to place a bid-->
+    <form action="" method="post" name="placebid" class="bid-form mx-auto needs-validation signup-form" >
+        {{ form.hidden_tag() }}
+
+        <!-- Bid Price Field -->
+        <div class="mb-3">
+            <label for="price" class="form-label input-label">Bid Price</label>
+            {{ form.price(class="form-control input-field", placeholder="Enter your bid") }}
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary submit-btn">Place Bid</button>
+        </div>
+    </form>
+</div>
+
+</body>
+{% endblock %}

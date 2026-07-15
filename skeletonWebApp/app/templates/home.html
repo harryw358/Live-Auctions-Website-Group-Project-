@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+    <!--SEARCH BAR-->
+   
+   <!-- Featured auction
+   image place holder
+   see more button
+   live counter for bottom left so like a square
+   two more boxes for bottom left and bottom right  
+   using flex container-->
+<div class = "container">
+    {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} text-center" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    <!-- <div id="search-bar">
+        <h1>search bar</h1>
+    </div> -->
+    <div class = "featured-auction">
+        <h1>Featured Auction</h1>
+        {% if item %}
+
+            <img src="{{ item.image }}" class="featured-image">
+            <div>
+                <h3>{{ item.itemName }}</h3>
+                <p>{{ item.itemType }}, {{ item.itemDescription }}</p>
+                <div class="featured-popup">
+                    <h5>This item is popular 🔥🔥🔥</h5>
+                </div>
+                <form action="/placebid/{{ item.itemID }}" method="POST" class="forms">
+                    <button type="submit" class="btn btn-primary">Place a bid!</button>
+                </form>
+                <form action="/watch/{{ item.itemID }}" method="POST" class="forms">
+                    <button type="submit" class="btn btn-primary">Watch item</button>
+                </form>
+            </div>
+            <div id="{{ item.itemID }}" class="timer"></div>
+        </div>
+
+        {% else %}
+        <h4>No item to show.</h4>
+        {% endif %}
+    </div>
+    <h1 id="ending">Ending soon!</h1>
+    <div class = "items-container">
+        <div class="items-individual">
+            {% if item1 %}
+            <h3 class="item-header">{{ item1.itemName }}</h3>
+            <img src="{{ item1.image }}" class="featured-image">
+            <p>{{ item1.itemType }}, {{ item1.itemDescription }}</p>
+            <div class="featured-popup">
+                <h5>Get it before it goes 😱</h5>
+            </div>
+            <form action="/placebid/{{ item1.itemID }}" method="POST" class="forms">
+                <button type="submit" class="btn btn-primary">Place a bid!</button>
+            </form>
+            <form action="/watch/{{ item1.itemID }}" method="POST" class="forms">
+                <button type="submit" class="btn btn-primary">Watch item</button>
+            </form>
+            <div id="{{ item1.itemID }}" class="timer"></div>
+            {% else %}
+            <h4 class="item-header">No item to show.</h4>
+            {% endif %}
+        </div>
+        <div class="items-individual">
+            {% if item2 %}
+            <h3 class="item-header">{{ item2.itemName }}</h3>
+            <img src="{{ item2.image }}" class="featured-image">
+            <p>{{ item2.itemType }}, {{ item2.itemDescription }}</p>
+            <div class="featured-popup">
+                <h5>Don't wait 🏃</h5>
+            </div>
+            <form action="/placebid/{{ item2.itemID }}" method="POST" class="forms">
+                <button type="submit" class="btn btn-primary">Place a bid!</button>
+            </form>
+            <form action="/watch/{{ item2.itemID }}" method="POST" class="forms">
+                <button type="submit" class="btn btn-primary">Watch item</button>
+            </form>
+            <div id="{{ item2.itemID }}" class="timer"></div>
+            {% else %}
+            <h4 class="item-header">No item to show.</h4>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script src="./static/countdown.js"></script>
+<script>
+    setInterval(function() {
+        console.log("running");
+        countdown('{{ item.itemID }}', '{{ item.endTime }}')
+    }, 1000);
+    setInterval(function() {
+        console.log("running");
+        countdown('{{ item1.itemID }}', '{{ item1.endTime }}')
+    }, 1000);
+    setInterval(function() {
+        console.log("running");
+        countdown('{{ item2.itemID }}', '{{ item2.endTime }}')
+    }, 1000);
+</script>
+{% endblock %}
+

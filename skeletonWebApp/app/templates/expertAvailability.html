@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<head>
+    <title> Availability </title>
+</head>
+<body>
+    <div id="alignExpertAvailability">
+        <h1>Update Availability</h1>
+        {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <h3> 8am-8pm for week commencing: {{ mondayDate }}</h3>
+
+        <p>{{ added }}</p>
+    </div>
+
+<div class="mb-3 form-check" id="holidayMode-container">
+    <label class="form-check-label" for="authenticate">Holiday Mode</label>
+    <div class="holidayMode-checkboxContainer"></div>
+       <input type="checkbox" id="holidayMode" name="holidayMode" class="form-check-input" {% if form.holidayMode.data %} checked {% endif %} onchange="toggleHolidayMode()"> 
+    </div>
+</div>
+<form action="" method="post" name="availability">
+    {{ form.hidden_tag() }}
+    <div class = "days-container">
+        <!-- MONDAY!!!!!!!!!! -->
+        <div class = "day-holder">
+            <h5>Monday</h5>
+            <!-- item to uploads name -->
+            <div class="mb-3">
+                <p>Starting from:</p>{{ form.availabilityStartTimeMonday }}
+            </div>
+
+            <!-- item type -->
+            <div class="mb-3">
+                <p>Ending at:</p>{{ form.availabilityEndTimeMonday }}
+            </div>
+            <div class="mb-3 form-check">
+                <p>Unavailable</p>{{ form.availableMonday(id="availableMonday") }}
+                <label class="form-check-label" for="authenticate">
+                </label>
+            </div>
+        </div>
+        
+
+        <!-- TUESDAY -->
+        <div class = "day-holder">
+            <h5>Tuesday</h5>
+            <!-- item to uploads name -->
+            <div class="mb-3">
+                <p>Starting from:</p>{{ form.availabilityStartTimeTuesday }}
+            </div>
+
+            <!-- item type -->
+            <div class="mb-3">
+                <p>Ending at:</p>{{ form.availabilityEndTimeTuesday }}
+            </div>  
+            <div class="mb-3 form-check">
+                <p>Unavailable</p>{{ form.availableTuesday(id="availableTuesday") }}
+                <label class="form-check-label" for="authenticate">
+                </label>
+            </div>
+        </div>
+        
+        
+        <!-- WEDNESDAY -->
+        <div class = "day-holder">
+            <h5>Wednesday</h5>
+            <!-- item to uploads name -->
+            <div class="mb-3">
+                <p>Starting from:</p>{{ form.availabilityStartTimeWednesday }}
+            </div>
+
+            <!-- item type -->
+            <div class="mb-3">
+                <p>Ending at:</p>{{ form.availabilityEndTimeWednesday }}
+            </div>
+            <div class="mb-3 form-check">
+                <p>Unavailable</p>{{ form.availableWednesday(id="availableWednesday") }}
+                <label class="form-check-label" for="authenticate">
+                </label>
+            </div>
+        </div>
+        
+        <!-- THURSDAY -->
+        <div class = "day-holder">
+            <h5>Thursday</h5>
+            <!-- item to uploads name -->
+            <div class="mb-3">
+                <p>Starting from:</p>{{ form.availabilityStartTimeThursday }}
+            </div>
+
+            <!-- item type -->
+            <div class="mb-3">
+                <p>Ending at:</p>{{ form.availabilityEndTimeThursday }}
+            </div> 
+            <div class="mb-3 form-check">
+                <p>Unavailable</p>{{ form.availableThursday(id="availableThursday") }}
+                <label class="form-check-label" for="authenticate">
+                </label>
+            </div>
+        </div>
+            
+        <!-- FRIDAY -->
+        <div class = "day-holder">
+            <h5>Friday</h5>
+            <!-- item to uploads name -->
+            <div class="mb-3">
+                <p>Starting from:</p>{{ form.availabilityStartTimeFriday }}
+            </div>
+            <!-- item type -->
+            <div class="mb-3">
+                <p>Ending at:</p>{{ form.availabilityEndTimeFriday }}
+            </div>  
+            <div class="mb-3 form-check">
+                <p>Unavailable</p>{{ form.availableFriday(id="availableFriday") }}
+                <label class="form-check-label" for="authenticate">
+                </label>
+            </div>
+        </div>
+            
+        <!-- SATURDAY -->
+        <div class = "day-holder">
+            <h5>Saturday</h5>
+            <!-- item to uploads name -->
+            <div class="mb-3">
+                <p>Starting from:</p>{{ form.availabilityStartTimeSaturday }}
+            </div>
+
+            <!-- item type -->
+            <div class="mb-3">
+                <p>Ending at:</p>{{ form.availabilityEndTimeSaturday }}
+            </div>  
+            <div class="mb-3 form-check">
+                <p>Unavailable</p>{{ form.availableSaturday(id="availableSaturday") }}
+                <label class="form-check-label" for="authenticate">
+                </label>
+            </div>
+        </div>
+        
+        <!-- SUNDAY -->
+        <div class = "day-holder">
+            <h5>Sunday</h5>
+            <!-- item to uploads name -->
+            <div class="mb-3">
+                <p>Starting from:</p>{{ form.availabilityStartTimeSunday }}
+            </div>
+
+            <!-- item type -->
+            <div class="mb-3">
+                <p>Ending at:</p>{{ form.availabilityEndTimeSunday }}
+            </div> 
+            <div class="mb-3 form-check">
+                <p>Unavailable</p>{{ form.availableSunday(id="availableSunday") }}
+                <label class="form-check-label" for="authenticate">
+                </label>
+            </div>
+        </div>
+    </div>
+    
+    <!-- button to submit form -->
+    <div class="text-center">
+        <button type="submit" class="btn btn-primary submit-btn">Upload Preferences</button>
+    </div>
+
+</form>
+
+
+</body> 
+{% endblock %}

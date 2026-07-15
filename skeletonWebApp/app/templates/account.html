@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<body>
+
+    <div class="container mt-5">
+
+        <!-- banner to show the messages -->
+        {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if 'uName' in session %}
+        <h2 class="text-center page-title">Welcome, {{ session['uName'] }}!</h2>
+
+            <!-- update -->
+            <div class="text-center mb-4">
+                <form action="/updateinfo/{{ session['userID'] }}" method="POST">
+                    <button type="submit" class="btn btn-primary">Update your information</button>
+                </form>
+            </div>
+
+            <!-- logout -->
+            <div class="text-center mb-4">
+                <form action="{{ url_for('main.logout') }}" method="POST">
+                    <button type="submit" class="btn btn-danger">Logout</button>
+                </form>
+            </div>
+        {% endif %}
+
+
+        {% if 'uName' not in session %}
+        <!-- login form -->
+        <h2 class="text-center page-title">Login</h2>
+        <form action="" method="post" name="LoginForm" class="login-form mx-auto needs-validation">
+            {{ form.hidden_tag() }}
+
+            <!-- email field -->
+            <div class="mb-3">
+                <label for="email" class="form-label input-label">Email</label>
+                {{ form.email(class="form-control input-field", placeholder="Enter your email") }}
+            </div>
+
+            <!-- password field -->
+            <div class="mb-3">
+                <label for="password" class="form-label input-label">Password</label>
+                {{ form.password(class="form-control input-field", placeholder="Enter your password", type="password") }}
+            </div>
+
+            <!-- submit form button -->
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary submit-btn">Login</button>
+            </div>
+
+            <!-- redirects to signup page -->
+            <p class="mt-3 text-center link">
+                Don't have an account? 
+                <a href="{{ url_for('main.signup') }}">Signup here</a>
+            </p>
+        </form>
+    </div>
+    {% endif %}
+
+
+</body>
+{% endblock %}

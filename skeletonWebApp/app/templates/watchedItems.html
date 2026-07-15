@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<body>
+    <h1 class="text-center">Watching</h1>
+    <section>
+        {% with messages = get_flashed_messages(with_categories=True) %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} text-center" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+    </section>
+    <section id="currentItems">
+        {% if myItems %}
+            {%for item in myItems %}
+                <div class ="auctionCard2">
+                    <img src="{{ item.image }}">
+                    <h2 class="itemName">{{ item.itemName }} </h2>
+                    <h4 class="endTime">End time: {{ timesList[item.itemID] }}</h4>
+                    <form action="/unwatch/{{ item.itemID }}" method="POST" class="text-center">
+                        <button type="submit" id="unwatch" class="btn btn-primary">Unwatch</button>
+                    </form>
+                </div>
+            {% endfor %}
+        {% else %}
+                <h3> You are not watching any items </h3>
+        {% endif %}
+
+    </section>
+</body>
+{% endblock %}

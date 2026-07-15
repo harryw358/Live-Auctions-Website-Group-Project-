@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<head>
+    <title> Auctions </title>
+    <script src="./static/countdown.js"></script>
+    <script src="./static/auctions.js"></script>
+    <script src="./static/winningBid.js"></script>
+</head>
+<body>
+    <!-- Flash Messages Banner -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <h1 class="text-center">Current Auctions</h1>
+    <div id="currentAuctions"></div>
+</body>
+{% endblock %}

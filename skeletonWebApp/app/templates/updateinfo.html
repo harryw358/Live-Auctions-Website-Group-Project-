@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<head>
+    <title> Update your account information </title>
+</head>
+<body>
+        <!-- Flash Messages Banner -->
+        {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <h1 class="text-center page-title" id="updatetitle"> Update your account information</h1>
+
+    <form action="" method="post" name="UpdateForm" class="signup-form mx-auto needs-validation">
+        {{ form.hidden_tag() }}
+
+        <!-- username field -->
+        <div class="mb-3">
+            <label for="uName" class="form-label input-label">Username</label>
+            {{ form.uName(class="form-control input-field", placeholder=user.uName) }}
+            {% for error in form.uName.error %}
+        <p>{{ error }}</p>
+        {% endfor %}
+        </div>
+
+        <!-- email field -->
+        <div class="mb-3">
+            <label for="email" class="form-label input-label">Email</label>
+            {{ form.email(class="form-control input-field", placeholder=user.email) }}
+            {% for error in form.email.error %}
+        <p>{{ error }}</p>
+        {% endfor %}
+        </div>
+
+        <!-- submit button for the form -->
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary submit-btn">Enter</button>
+        </div>
+
+        <!-- redirect to change password page -->
+        <p class="mt-3 text-center link">
+            Need to update your password?
+            <a href="/confirmpassword/{{ user.userID }}">Change it here</a>
+        </p>
+    </form>
+
+</body>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<head>
+    <title> Notifications </title>
+</head>
+<body>
+  <!--button tabs inspired by web dev coursework-->
+  <div class="tabs">
+    <button class = "btn btn-primary" onclick="showTab('Unread')">UnRead</button>
+    <button class = "btn btn-primary" onclick="showTab('Read')">Read</button>
+  </div>    
+
+  <div id="Unread" class="tab-content">
+    <div class = "notification-container">
+      {% if newNotifications %}
+        {% for notification in newNotifications %}
+        <div class = "notification-item">
+            <p>{{ notification.message }}</p>
+            <a href="/bids" class="btn btn-primary">See Auction</a>
+        </div>
+        {% endfor %}
+      {% else %}
+        <h3 class="notification-message">No New Notifications</h3>
+      {% endif %}
+    </div>
+  </div>
+
+  <div id="Read" class="tab-content">
+    <div class = "notification-container">
+      {% if oldNotifications %}
+        {% for notification in oldNotifications %}
+        <div class = "notification-item">
+            <p>{{ notification.message }}</p>
+            <button onclick="location.href='/bids'" class="btn btn-primary">See Auction</button>
+        </div>
+        {% endfor %}
+      {% else %}
+        <h3 class="notification-message">No notifications</h3>
+      {% endif %}
+    </div>
+  </div>
+
+
+
+</body>
+  
+
+<script>
+    function showTab(tabId){
+        document.querySelectorAll('.tab-content').forEach(function(tab){
+            tab.style.display = 'none';
+        });
+        document.getElementById(tabId).style.display = 'block';
+    }
+    window.onload = function(){
+      showTab('Unread');
+    };
+</script>
+{% endblock %}

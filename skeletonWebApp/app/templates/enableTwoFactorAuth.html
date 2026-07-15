@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enable 2FA</title>
+  <link rel="stylesheet" href="../static/style.css">
+</head>
+<body>
+
+  <div class="enable-2fa-container">
+    <h1 class="page-title">Enable 2-Factor Authentication</h1>
+    <p>Secure your account by enabling 2FA. Click the button below to proceed.</p>
+
+    <form action="" method="POST" class="enable-2fa-form">
+      {{ form.hidden_tag() }}
+      {{ form.submit(class="submit-btn") }}
+    </form>
+  </div>
+
+</body>
+</html>

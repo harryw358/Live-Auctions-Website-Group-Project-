@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1 class="dialogueTitle">Discussing {{ item.itemName }}</h1>
+
+    <!-- display all messages already sent in conversation -->
+    {% if messages %}
+        {%for message in messages %}
+            <div class ="messageLayout">
+                {% if message.senderID == currentUser.userID %}
+                    <h5>
+                        <div class="currentUser">{{ currentUser.uName }}:</div>
+                        <div class="messageText">{{ message.message }}</div>
+                    </h5>
+                {% else %}
+                    <h5>
+                        <div class="otherUser">{{ otherUser.uName }}:</div>
+                        <div class="messageText"> {{ message.message }}</div>
+                    </h5>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <h3 class="messageLayout"> No Messages </h3>
+    {% endif %}
+
+    <!-- send a message -->
+    <div class="sendMessage">
+        <form action="" method="post" name="MessageForm">
+            {{ form.hidden_tag() }}
+
+            <label for="image" class="form-label input-label">Attach an image link (optional):</label>
+            <div class="imageLine">
+                {{ form.image(class="form-control input-field") }}
+            </div>
+
+            <label for="message" class="form-label input-label">Your message:</label>
+            <div class="messageLine">
+                {{ form.message(class="form-control input-field") }}
+                <button type="submit" class="btn btn-primary dialogueSubmit-btn">Send</button>
+            </div>
+        </form>
+    </div>
+
+    <h2> Additional images sent:</h2>
+    <div class="images">
+        {% if images %}
+            {% for image in images %}
+                <img class="dialogueImage" src="{{ image.image }}">
+            {% endfor %}
+        {% else %}
+            <p>No additonal images</p>
+        {% endif %}
+    </div>
+</body>
+{% endblock %}

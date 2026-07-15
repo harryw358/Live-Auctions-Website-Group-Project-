@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<head>
+    <title>Expert</title>
+</head>
+<body>
+    <!-- Flash Messages Banner -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Accept/Reject/Second Opinion an item -->
+    <section>
+        <div class ="itemLayout">
+            <h1 class="itemName">{{ item.itemName }} </h1>
+            <img class="itemImage" src="{{ item.image }}">
+            <h3 class="Itemtype"><b>Type:</b> {{ item.itemType }} </p>
+            <h3 class="description"><b>Description:</b> {{ item.itemDescription }} </p>
+            <form action="" method="post" name="AuthenticateForm">
+                {{ form.hidden_tag() }}
+
+                <div class="authenticitySelection">
+                    <label for="action" class="form-label input-label"><b>Action:</b></label>
+                    {{ form.action(class="form-select input-field") }}
+
+                <button type="submit" class="btn btn-primary submit-btn">Submit</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Open a dialogue with a user -->
+    <div class ="itemLayout_dialogue">
+        <h3> Need to ask the seller more? </h3>
+        <h4><a id="dialogue" href="{{ url_for('main.dialogue', itemID=item.itemID, userID=item.userID) }}"> Start a conversation </a></h4>
+    </div>
+</body>
+{% endblock %}

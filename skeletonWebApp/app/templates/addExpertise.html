@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block search_bar %}{% endblock %}
+{% block content %}
+<head>
+    <title>Expert</title>
+</head>
+<body>
+    <!-- Flash Messages Banner -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div div class="topicContainer mt-5">
+        <h2>Update your expertise</h2>
+        <form action="" method="post" name="ExpertiseForm">
+            {{ form.hidden_tag() }}
+
+            {{ form.itemExpertise(class="form-control input-fieldTopic") }}
+            <button type="submit" class="btn btn-primary dialogueSubmit-btn">Submit</button>
+            </div>
+        </form>
+    </div>
+</body>
+{% endblock %}

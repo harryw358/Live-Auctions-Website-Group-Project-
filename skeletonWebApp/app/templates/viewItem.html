@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<head>
+    <title>View Item</title>
+</head>
+<body>
+    <!-- Flash Messages Banner -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- display the item being sold-->
+    <section>
+        <div class ="itemLayout">
+            <h1 class="itemName">{{ item.itemName }} </h1>
+            <img class="itemImage" src="{{ item.image }}">
+            <h3 class="Itemtype"><b>Type: </b>{{ item.itemType }} </h3>
+            <h3 class="description"><b>Description: </b>{{ item.itemDescription }} </h3>
+            <h3 class="endTime"><b>End time: </b>{{ time }}</h3>
+            {% if bid %}
+                <h3><b>Highest Bid:</b> £{{ bid.price }}</h3>
+            {% else %}
+                <h4> No bids yet</h4>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Open the dialogue with the expert -->
+    <section>
+        {% if expert %}
+            <a id="enterDialogue" href="{{ url_for('main.dialogue', itemID=item.itemID, userID=expert) }}"><h3> Talk with the expert </h3></a>
+        {% endif %}
+       
+    </section>
+</body>
+{% endblock %}

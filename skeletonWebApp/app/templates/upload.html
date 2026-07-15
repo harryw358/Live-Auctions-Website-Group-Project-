@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+  
+  <head>
+      <title> Upload </title>
+  </head>
+  <body>
+    <div class="container mt-5"></div>
+    <h2 class="text-center">Upload a new item</h2>
+
+    <!-- moved flash message banner so it appears under the title-->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{% if category == 'error' %}danger{% else %}success{% endif %} text-center" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- form to upload a new item-->
+    <form action="" method="post" name="upload" class="upload-form mx-auto needs-validation signup-form">
+        {{ form.hidden_tag() }}
+        
+        <!-- item to uploads name -->
+        <div class="mb-3">
+            <label for="itemName" class="form-label input-label">Item Name</label>
+            {{ form.itemName(class="form-control input-field", placeholder="Enter item name") }}
+        </div>
+
+        <!-- item type -->
+        <div class="mb-3">
+            <label for="itemType" class="form-label input-label">Item Type</label>
+            {{ form.itemType(class="form-control input-field", placeholder="Enter item type") }}
+        </div>
+
+        <!-- item description -->
+        <div class="mb-3">
+            <label for="itemDescription" class="form-label input-label">Item Description</label>
+            {{ form.itemDescription(class="form-control input-field", placeholder="Describe the item") }}
+        </div>
+
+        <!-- upload image  -->
+        <div class="mb-3">
+            <label for="image" class="form-label input-label">Image</label>
+            {{ form.image(class="form-control input-field") }}
+        </div>
+
+        <!-- end time or date -->
+        <div class="mb-3">
+            <label for="endTime" class="form-label input-label">End date/time</label>
+            <!--https://www.w3schools.com/tags/att_input_type_datetime-local.asp-->
+            {{ form.endTime(class="form-control input-field", type="datetime-local") }}
+        </div>
+
+        <!-- minimum price -->
+        <div class="mb-3">
+            <label for="minPrice" class="form-label input-label">Minimum Price</label>
+            {{ form.minPrice(class="form-control input-field", placeholder="Enter minimum price") }}
+        </div>
+
+        <!-- button to request authentication for the item-->
+        <div class="mb-3 form-check">
+            {{ form.authenticate(class="form-check-input") }}
+            <label class="form-check-label" for="authenticate">
+                Request Authentication ({{ authFee }}% fee if approved)
+            </label>
+        </div>
+
+        <!-- button to submit form -->
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary submit-btn">Upload Item (For unauthenticated items, a {{ regFee }}% fee applies)</button>
+        </div>
+    </form>
+</div>
+
+  </body>
+  <script>
+    window.onload = function() {
+        //https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toISOString
+        var dateTimeNow = new Date().toISOString();
+        //format so YYYY-MM-DD HH:MM:SS
+        var dateTimeNow = dateTimeNow.slice(0,16);
+        document.getElementById('endTime').setAttribute('min', dateTimeNow);
+    }
+  </script>
+{% endblock %}
